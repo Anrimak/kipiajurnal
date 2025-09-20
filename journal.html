@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Журнал КИПиА - Журнал</title>
+    <link rel="stylesheet" href="style.css?v=6.0">
+    <link rel="manifest" href="manifest.json?v=6.0">
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+    <header>
+        <h1>Журнал КИПиА - Журнал</h1>
+        <nav>
+            <button class="active">📒 Журнал</button>
+            <button onclick="openTab('dicts')">⚙️ Справочники</button>
+            <button onclick="openTab('report')">📊 Отчёт</button>
+            <button onclick="toggleTheme()" id="themeBtn">🌗 Тема</button>
+            <button onclick="showHelp()">❓ Помощь</button>
+        </nav>
+    </header>
+
+    <main>
+        <div class="card compact" id="entryFormCard">
+            <h3 id="formTitle">Новая заявка</h3>
+
+            <div class="mobile-accordion">
+                <details open>
+                    <summary>📋 Основная информация</summary>
+                    <div class="content">
+                        <div class="row three">
+                            <div>
+                                <label>Дата</label>
+                                <input id="dateInput" type="date" inputmode="numeric">
+                            </div>
+                            <div>
+                                <label>Смена</label>
+                                <select id="shiftInput">
+                                    <option value="day">Дневная (08:00–20:00)</option>
+                                    <option value="night">Ночная (20:00–08:00)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label>Бригада</label>
+                                <select id="teamInput">
+                                    <option value="А">Бригада А</option>
+                                    <option value="Б">Бригада Б</option>
+                                    <option value="В">Бригада В</option>
+                                    <option value="Г">Бригада Г</option>
+                                </select>
+                                <div class="notice" id="scheduleHint"></div>
+                            </div>
+                        </div>
+                    </div>
+                </details>
+
+                <details>
+                    <summary>👥 Состав смены</summary>
+                    <div class="content">
+                        <div id="rosterChips" class="chips nowrap"></div>
+                        <div class="chips small">
+                            <div class="chip" onclick="rosterSelectAll()">Выбрать всех</div>
+                            <div class="chip" onclick="rosterClear()">Очистить</div>
+                        </div>
+                    </div>
+                </details>
+
+                <details open>
+                    <summary>🛠️ Детали работы</summary>
+                    <div class="content">
+                        <div class="row two">
+                            <div>
+                                <label>Исполнители заявки</label>
+                                <div id="performerChips" class="chips nowrap"></div>
+                                <div class="chips small">
+                                    <div class="chip" onclick="performerSelectAll()">Все из смены</div>
+                                    <div class="chip" onclick="performerClear()">Очистить</div>
+                                    <div class="chip" onclick="performerSolo()">Только один</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row two">
+                            <div>
+                                <label>Тип работы</label>
+                                <select id="workTypeInput"></select>
+                            </div>
+                            <div>
+                                <label>Шаблон описания</label>
+                                <select id="notesSelect">
+                                    <option value="">-- Выберите шаблон --</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row two">
+                            <div>
+                                <label>Режим</label>
+                                <select id="modeInput">
+                                    <option value="equipment">Конкретное оборудование</option>
+                                    <option value="general">Общая работа</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label>Описание</label>
+                                <textarea id="noteInput" maxlength="500" placeholder="Кратко: что делали, причина, результат"></textarea>
+                                <div class="notice">Осталось символов: <span id="charCount">500</span></div>
+                            </div>
+                        </div>
+
+                        <div id="equipmentBlock">
+                            <div class="row three">
+                                <div><label>Цех</label><select id="workshopSelect"></select></div>
+                                <div><label>Оборудование</label><select id="equipmentSelect"></select></div>
+                                <div><label>Номера</label><div id="numberChips" class="chips nowrap"></div></div>
+                            </div>
+                            <div class="row two">
+                                <div><label>Часть (прессы)</label><div id="partChips" class="chips nowrap"></div></div>
+                                <div><label>Зоны</label><div id="zoneChips" class="chips nowrap"></div></div>
+                            </div>
+                            <div class="row one">
+                                <div><label>Приборы / Термопары</label><div id="deviceChips" class="chips nowrap"></div></div>
+                            </div>
+                        </div>
+
+                        <div class="row two">
+                            <div>
+                                <label>Начало</label>
+                                <div class="time-inputs">
+                                    <select id="startHours" class="time-select">
+                                        <option value="">--</option>
+                                    </select>
+                                    <span>:</span>
+                                    <select id="startMinutes" class="time-select">
+                                        <option value="">--</option>
+                                    </select>
+                                </div>
+                                <div class="chips small time-quick-actions">
+                                    <div class="chip" onclick="setNow('start')">⏱ Сейчас</div>
+                                    <div class="chip" onclick="addTime('start', 5)">+5м</div>
+                                    <div class="chip" onclick="addTime('start', 15)">+15м</div>
+                                    <div class="chip" onclick="addTime('start', 30)">+30м</div>
+                                    <div class="chip" onclick="addTime('start', 60)">+1ч</div>
+                                </div>
+                            </div>
+                            <div>
+                                <label>Конец</label>
+                                <div class="time-inputs">
+                                    <select id="endHours" class="time-select">
+                                        <option value="">--</option>
+                                    </select>
+                                    <span>:</span>
+                                    <select id="endMinutes" class="time-select">
+                                        <option value="">--</option>
+                                    </select>
+                                </div>
+                                <div class="chips small time-quick-actions">
+                                    <div class="chip" onclick="setNow('end')">⏱ Сейчас</div>
+                                    <div class="chip" onclick="addTime('end', 5)">+5м</div>
+                                    <div class="chip" onclick="addTime('end', 15)">+15м</div>
+                                    <div class="chip" onclick="addTime('end', 30)">+30м</div>
+                                    <div class="chip" onclick="addTime('end', 60)">+1ч</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </details>
+            </div>
+
+            <div class="actions tight">
+                <button class="primary" onclick="submitForm()">💾 Сохранить</button>
+                <button onclick="cloneLast()">📋 Клонировать</button>
+                <button onclick="resetForm()">↩️ Очистить</button>
+            </div>
+        </div>
+
+        <div class="card compact">
+            <h3>Фильтры / Импорт</h3>
+            <div class="row three">
+                <div><label>Дата</label><input type="date" id="filterDate"></div>
+                <div><label>Смена</label><select id="filterShift">
+                    <option value="">Все</option><option value="day">Дневная</option><option value="night">Ночная</option>
+                </select></div>
+                <div class="actions end">
+                    <button onclick="applyFilters()">Применить</button>
+                    <button onclick="clearFilters()">Сбросить</button>
+                    <button onclick="importFromSheet()">⬇️ Импорт</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="row between">
+                <h3>Заявки</h3>
+                <div class="view-toggle">
+                    <button id="btnCards" class="sm active" onclick="setViewMode('cards')">Карточки</button>
+                    <button id="btnTable" class="sm" onclick="setViewMode('table')">Таблица</button>
+                </div>
+            </div>
+            <div id="entries" class="entries cards"></div>
+        </div>
+    </main>
+
+    <div id="bottomBar" class="bottom-bar">
+        <button class="primary" onclick="submitForm()">💾 Сохранить</button>
+        <button onclick="cloneLast()">📋 Клонировать</button>
+        <button onclick="openExportMenu()">⬇️ Экспорт</button>
+    </div>
+
+    <div id="exportSheet" class="sheet hidden">
+        <div class="sheet-content">
+            <h3>Экспорт данных</h3>
+            <div class="sheet-actions">
+                <button onclick="exportReport('txt')">TXT</button>
+                <button onclick="exportReport('csv')">CSV</button>
+                <button onclick="exportReport('html')">HTML</button>
+                <button onclick="exportReport('pdf')">PDF</button>
+                <button onclick="exportReport('xlsx')">Excel</button>
+            </div>
+            <button class="sheet-close" onclick="closeExportMenu()">Закрыть</button>
+        </div>
+    </div>
+
+    <div id="confirmOverlay" class="overlay hidden">
+        <div class="dialog">
+            <div id="confirmText">Удалить запись?</div>
+            <div class="actions">
+                <button onclick="confirmNo()">Отмена</button>
+                <button class="danger" onclick="confirmYes()">Удалить</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+    <div id="syncStatus" class="sync-status">
+        <span class="status-online">✓ Онлайн</span>
+        <span class="status-offline" style="display:none">⚠ Офлайн</span>
+        <span class="status-syncing" style="display:none">↻ Синхронизация...</span>
+    </div>
+
+    <script src="app.js?v=6.0"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            initApp();
+        });
+
+        function openTab(tabName) {
+            const windowName = tabName;
+            const features = 'width=1200,height=800,resizable=yes';
+            
+            let targetWindow = window.open('', windowName, features);
+            
+            if (!targetWindow || targetWindow.closed) {
+                targetWindow = window.open(`${tabName}.html`, windowName, features);
+            } else {
+                targetWindow.focus();
+            }
+        }
+
+        function showHelp() {
+            window.open('help.pdf', '_blank');
+        }
+    </script>
+</body>
+</html>

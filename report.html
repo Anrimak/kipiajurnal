@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Журнал КИПиА - Отчёт</title>
+    <link rel="stylesheet" href="style.css?v=6.0">
+    <link rel="manifest" href="manifest.json?v=6.0">
+</head>
+<body>
+    <header>
+        <h1>Журнал КИПиА - Отчёт</h1>
+        <nav>
+            <button onclick="openTab('journal')">📒 Журнал</button>
+            <button onclick="openTab('dicts')">⚙️ Справочники</button>
+            <button class="active">📊 Отчёт</button>
+            <button onclick="toggleTheme()" id="themeBtn">🌗 Тема</button>
+        </nav>
+    </header>
+
+    <main>
+        <div class="card">
+            <h3>Формирование отчёта</h3>
+            
+            <div class="row three">
+                <div>
+                    <label>Период с</label>
+                    <input type="date" id="reportDateFrom" onchange="updateReport()">
+                </div>
+                <div>
+                    <label>по</label>
+                    <input type="date" id="reportDateTo" onchange="updateReport()">
+                </div>
+                <div>
+                    <label>Бригада</label>
+                    <select id="reportTeam" onchange="updateReport()">
+                        <option value="">Все бригады</option>
+                        <option value="А">Бригада А</option>
+                        <option value="Б">Бригада Б</option>
+                        <option value="В">Бригада В</option>
+                        <option value="Г">Бригада Г</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="row three">
+                <div>
+                    <label>Смена</label>
+                    <select id="reportShift" onchange="updateReport()">
+                        <option value="">Все смены</option>
+                        <option value="day">Дневная</option>
+                        <option value="night">Ночная</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Тип работы</label>
+                    <select id="reportWorkType" onchange="updateReport()">
+                        <option value="">Все типы</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Цех</label>
+                    <select id="reportWorkshop" onchange="updateReport()">
+                        <option value="">Все цеха</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalEntries">0</div>
+                    <div class="stat-label">Всего записей</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalHours">0</div>
+                    <div class="stat-label">Часов работы</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="avgDuration">0</div>
+                    <div class="stat-label">Среднее время</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="uniqueEmployees">0</div>
+                    <div class="stat-label">Сотрудников</div>
+                </div>
+            </div>
+
+            <div id="reportHeader" class="report-header"></div>
+
+            <div class="export-buttons">
+                <button class="export-btn" onclick="exportReport('txt')">📄 TXT</button>
+                <button class="export-btn" onclick="exportReport('csv')">📊 CSV</button>
+                <button class="export-btn" onclick="exportReport('html')">🌐 HTML</button>
+                <button class="export-btn" onclick="exportReport('pdf')">📋 PDF</button>
+                <button class="export-btn" onclick="exportReport('xlsx')">💼 Excel</button>
+                <button class="export-btn primary" onclick="printReport()">🖨️ Печать</button>
+            </div>
+
+            <div class="print-settings">
+                <label>
+                    <input type="checkbox" id="printSignatures" checked>
+                    Добавить поля для подписей
+                </label>
+                <label>
+                    <input type="checkbox" id="printSummary" checked>
+                    Включить статистику
+                </label>
+                <label>
+                    <input type="checkbox" id="groupByDate">
+                    Группировать по дате
+                </label>
+            </div>
+
+            <div class="table-container">
+                <table id="reportTable" class="report-table">
+                    <thead>
+                        <tr>
+                            <th>Дата</th>
+                            <th>Смена</th>
+                            <th>Бригада</th>
+                            <th>Сотрудники</th>
+                            <th>Оборудование</th>
+                            <th>Тип работы</th>
+                            <th>Время</th>
+                            <th>Длит.</th>
+                            <th>Описание</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <div id="printSignArea" class="print-signature">
+                <div class="signature-line">
+                    <span>Мастер КИПиА: _________________________</span>
+                    <span>Дата: _______________</span>
+                </div>
+                <div class="signature-line">
+                    <span>Сотрудники: _________________________</span>
+                    <span>Подпись: _______________</span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="app.js?v=6.0"></script>
+    <script src="report-manager.js?v=6.0"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            initReport();
+            updateReport();
+        });
+
+        function openTab(tabName) {
+            const windowName = tabName;
+            const features = 'width=1200,height=800,resizable=yes';
+            
+            let targetWindow = window.open('', windowName, features);
+            
+            if (!targetWindow || targetWindow.closed) {
+                targetWindow = window.open(`${tabName}.html`, windowName, features);
+            } else {
+                targetWindow.focus();
+            }
+        }
+    </script>
+</body>
+</html>

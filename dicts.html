@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Журнал КИПиА - Справочники</title>
+    <link rel="stylesheet" href="style.css?v=6.0">
+    <link rel="manifest" href="manifest.json?v=6.0">
+</head>
+<body>
+    <header>
+        <h1>Журнал КИПиА - Справочники</h1>
+        <nav>
+            <button onclick="openTab('journal')">📒 Журнал</button>
+            <button class="active">⚙️ Справочники</button>
+            <button onclick="openTab('report')">📊 Отчёт</button>
+            <button onclick="toggleTheme()" id="themeBtn">🌗 Тема</button>
+        </nav>
+    </header>
+
+    <main>
+        <div class="card">
+            <h3>Управление справочниками</h3>
+            
+            <div class="row two">
+                <div>
+                    <label>Поиск по справочникам</label>
+                    <input type="text" id="dictSearch" placeholder="Введите для поиска..." oninput="searchInDictionaries(this.value)">
+                </div>
+                <div class="actions end">
+                    <button onclick="exportJSON()">📤 Экспорт JSON</button>
+                    <button onclick="importJSON()">📥 Импорт JSON</button>
+                </div>
+            </div>
+
+            <div class="tabs">
+                <button class="tab-btn active" onclick="showDictSection('employees')">👥 Сотрудники</button>
+                <button class="tab-btn" onclick="showDictSection('worktypes')">🛠️ Типы работ</button>
+                <button class="tab-btn" onclick="showDictSection('notes')">📝 Шаблоны</button>
+                <button class="tab-btn" onclick="showDictSection('equipment')">🏭 Оборудование</button>
+                <button class="tab-btn" onclick="showDictSection('audit')">📊 Журнал изменений</button>
+            </div>
+
+            <div id="dictSections">
+                <div id="section-employees" class="dict-section active">
+                    <h4>Сотрудники по бригадам</h4>
+                    <div class="row two">
+                        <div>
+                            <label>Бригада</label>
+                            <select id="empTeam" onchange="renderEmployees()">
+                                <option value="А">Бригада А</option>
+                                <option value="Б">Бригада Б</option>
+                                <option value="В">Бригада В</option>
+                                <option value="Г">Бригада Г</option>
+                            </select>
+                        </div>
+                        <div class="actions end">
+                            <button onclick="addEmployee()">+ Добавить сотрудника</button>
+                            <button onclick="massAddEmployees()">+ Массовое добавление</button>
+                        </div>
+                    </div>
+
+                    <div class="search-results">
+                        <input type="text" id="empSearch" placeholder="Поиск сотрудников..." oninput="filterEmployees(this.value)">
+                    </div>
+
+                    <div id="employeesList" class="chips-grid"></div>
+                </div>
+
+                <div id="section-worktypes" class="dict-section">
+                    <h4>Типы работ</h4>
+                    <div class="row two">
+                        <div>
+                            <input type="text" id="newWorkType" placeholder="Новый тип работы">
+                        </div>
+                        <div class="actions">
+                            <button onclick="addWorkType()">+ Добавить</button>
+                            <button onclick="massAddWorkTypes()">+ Массово</button>
+                        </div>
+                    </div>
+                    <div id="workTypesList" class="chips-grid"></div>
+                </div>
+
+                <div id="section-notes" class="dict-section">
+                    <h4>Шаблоны описаний работ</h4>
+                    <div class="row two">
+                        <div>
+                            <textarea id="newWorkNote" placeholder="Новый шаблон описания" rows="2"></textarea>
+                        </div>
+                        <div class="actions">
+                            <button onclick="addWorkNote()">+ Добавить</button>
+                        </div>
+                    </div>
+                    <div id="workNotesList" class="chips-grid"></div>
+                </div>
+
+                <div id="section-equipment" class="dict-section">
+                    <h4>Оборудование и цеха</h4>
+                    
+                    <div class="equipment-tree" id="equipmentTree"></div>
+
+                    <div class="equipment-editor">
+                        <div class="row three">
+                            <div>
+                                <label>Цех</label>
+                                <select id="eqWorkshop" onchange="loadEquipmentTypes()">
+                                    <option value="">-- Выберите цех --</option>
+                                </select>
+                                <button onclick="addWorkshop()">+ Новый цех</button>
+                            </div>
+                            <div>
+                                <label>Тип оборудования</label>
+                                <select id="eqType" onchange="loadEquipmentDetails()">
+                                    <option value="">-- Выберите тип --</option>
+                                </select>
+                                <button onclick="addEquipmentType()">+ Новый тип</button>
+                            </div>
+                            <div>
+                                <label>Действия</label>
+                                <div class="actions vertical">
+                                    <button onclick="massAddNumbers()">+ Номера (диапазон)</button>
+                                    <button onclick="addEquipmentPart()">+ Часть/узел</button>
+                                    <button onclick="addEquipmentZone()">+ Зону</button>
+                                    <button onclick="addEquipmentDevice()">+ Прибор</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="equipmentDetails" class="equipment-details"></div>
+                    </div>
+                </div>
+
+                <div id="section-audit" class="dict-section">
+                    <h4>Журнал изменений</h4>
+                    <div class="audit-controls">
+                        <button onclick="clearAudit()">🧹 Очистить журнал</button>
+                        <button onclick="exportAudit()">📤 Экспорт в CSV</button>
+                    </div>
+                    <div id="auditView" class="audit-log"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="app.js?v=6.0"></script>
+    <script src="dicts-manager.js?v=6.0"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            initDictionaries();
+            renderAllDictionaries();
+        });
+
+        function openTab(tabName) {
+            const windowName = tabName;
+            const features = 'width=1200,height=800,resizable=yes';
+            
+            let targetWindow = window.open('', windowName, features);
+            
+            if (!targetWindow || targetWindow.closed) {
+                targetWindow = window.open(`${tabName}.html`, windowName, features);
+            } else {
+                targetWindow.focus();
+            }
+        }
+    </script>
+</body>
+</html>
